@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "paseto-benchmark-v1",
+  "claimOrder": [
+    "exp",
+    "iat",
+    "nbf",
+    "aud",
+    "sub",
+    "iss",
+    "jti"
+  ],
+  "footerBytes": 31,
+  "fixtures": {
+    "keys.json": {
+      "bytes": 1757,
+      "sha256": "f24edc81e2d2bb521b1e9832860ba30ab7a6abc7721846594597e99c9fe8003a"
+    },
+    "claims.json": {
+      "bytes": 322,
+      "sha256": "b5918e5e5ca5d60fed8729d66fff506bd66cda7a96d868851023f77936bccd71"
+    },
+    "payloads.json": {
+      "bytes": 100617,
+      "sha256": "b76a86d93191bde6f800d943eb627912068208f04fc6fad8010a0dd96391be8a"
+    },
+    "footer.txt": {
+      "bytes": 31,
+      "sha256": "968a7a68e3bf399056e531f1bedc6a028897d561986f223562e3686b5093cee4"
+    }
+  },
+  "messages": [
+    {
+      "id": "0",
+      "label": "0 B",
+      "dataBytes": 0,
+      "messageBytes": 294,
+      "sha256": "ae156c455a68cc469dae4a19aa1369c60dfc31d3a62e37a9d7bdeb4439aa9e76"
+    },
+    {
+      "id": "64",
+      "label": "64 B",
+      "dataBytes": 64,
+      "messageBytes": 358,
+      "sha256": "15bc8059fa4f926151db4a69633f0c71a13c462d1f29bd961dcf7246c3d816fe"
+    },
+    {
+      "id": "256",
+      "label": "256 B",
+      "dataBytes": 256,
+      "messageBytes": 550,
+      "sha256": "00069c7aa23979a4b47ae0b0238509da815a39523182cb9a07922f09b54cde72"
+    },
+    {
+      "id": "1024",
+      "label": "1 KiB",
+      "dataBytes": 1024,
+      "messageBytes": 1318,
+      "sha256": "cdb0a0897899edc2f149993d58a98124c7ce54258e888ea3b016cf4226172e64"
+    },
+    {
+      "id": "4096",
+      "label": "4 KiB",
+      "dataBytes": 4096,
+      "messageBytes": 4390,
+      "sha256": "0841666586b7d3374e5a66e727b7ad65df0128b68b9250cff351254804bb0a5f"
+    },
+    {
+      "id": "16384",
+      "label": "16 KiB",
+      "dataBytes": 16384,
+      "messageBytes": 16678,
+      "sha256": "3eae8ed164be366d425a9aa1a1ed4318f781bb21caf19ba906563aa1e3705316"
+    },
+    {
+      "id": "32768",
+      "label": "32 KiB",
+      "dataBytes": 32768,
+      "messageBytes": 33062,
+      "sha256": "8fd549af32c730250f06adea14471885055b0a713fd824a9b36d19f1c6db08c6"
+    },
+    {
+      "id": "45056",
+      "label": "44 KiB",
+      "dataBytes": 45056,
+      "messageBytes": 45350,
+      "sha256": "e64f3590a3c5c4582adbe7c0e61620416ce31e252fb38dd263a7c7b77b18f192"
+    }
+  ]
+}

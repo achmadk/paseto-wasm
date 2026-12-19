@@ -3,4 +3,8 @@ allowBuilds:
 
 packages:
   - 'examples/*'
-  - .
+  - 'bench'
+  - ./target
+
+overrides:
+  vite: npm:rolldown-vite@latest

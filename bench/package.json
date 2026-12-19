@@ -1,0 +1,29 @@
+{
+  "name": "@paseto-wasm/bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Correctness-gated, environment-scoped benchmark suite for published PASETO v3/v4 implementations",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "bench": "node src/cli.mjs bench",
+    "verify": "node src/cli.mjs verify",
+    "report": "node src/cli.mjs report",
+    "profile": "node src/cli.mjs profile",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "autocannon": "9.0.0",
+    "execa": "10.2.1",
+    "simple-statistics": "8.0.0",
+    "vega": "6.4.0",
+    "vega-lite": "6.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "paseto": "4.0.1",
+    "paseto-kit": "0.2.1"
+  }
+}

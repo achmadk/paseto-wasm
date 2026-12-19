@@ -37,6 +37,18 @@ pnpm add paseto-wasm         # pnpm
 bun add paseto-wasm          # bun
 ```
 
+### Release 2.1.0
+
+Version `2.1.0` is the first release that ships the split V3/V4 build, the
+cached-key v3 API, and the draft V5/V6 entry points together:
+
+- `paseto-wasm` and `paseto-wasm/v4`: the default PASETO v4 build.
+- `paseto-wasm/v3`: the PASETO v3 build, including `V3Signer`/`V3Verifier`.
+- `paseto-wasm/v5`: draft v5 local encryption (unpublished protocol draft).
+- `paseto-wasm/v6`: draft v6 local encryption and post-quantum public signing
+  (unpublished protocol draft).
+- Every entry point ships ESM, CommonJS, and TypeScript declaration files.
+
 ### Quick Start
 
 ```javascript
@@ -74,6 +86,8 @@ const verified = v4.verify_v4_public(keyPair.public, signedToken);
 |---------|-----------------|-------------------|----------|
 | v4 | XChaCha20-Poly1305 | Ed25519 | Modern applications (default) |
 | v3 | AES-256-CTR + HMAC-SHA384 | P-384 + ECDSA | FIPS-compliant environments |
+| v5 (draft) | AES-256-CTR + HMAC-SHA384 | - | Draft local encryption only |
+| v6 (draft) | Keyed BLAKE2b + XChaCha20 | SLH-DSA-SHA256-128s | Draft post-quantum public signing |
 
 **Recommendation**: Use v4 for new applications. Use v3 only when required for FIPS compliance.
 
@@ -283,6 +297,29 @@ const localKey = v3.generate_v3_local_key();
 const keyPair = v3.generate_v3_public_key_pair();
 ```
 
+#### v3 Cached-Key API (`V3Signer` / `V3Verifier`)
+
+`V3Signer` and `V3Verifier` keep the parsed/cached key material on the instance,
+so repeated signing or verification does not re-parse the key and, for the
+signer, does not re-derive the public key on every call.
+
+```javascript
+import * as v3 from 'paseto-wasm/v3';
+
+const keyPair = v3.generate_v3_public_key_pair();
+const signer = new v3.V3Signer(keyPair.secret);
+const verifier = new v3.V3Verifier(keyPair.public);
+
+// The raw public key is available without re-deriving it.
+console.log(signer.public_key === keyPair.public); // true
+
+const token = signer.sign({ sub: 'alice' }, 'footer');
+const payload = verifier.verify(token, 'footer'); // '{"sub":"alice"}'
+```
+
+Both classes use the same token format as `sign_v3_public` /
+`verify_v3_public`; tokens from one API verify with the other.
+
 #### v3 PASERK Functions
 
 - `key_to_paserk_v3_local`, `paserk_v3_local_to_key`
@@ -409,6 +446,14 @@ try {
 
 ---
 
+## Limits
+
+`paseto-wasm` rejects tokens larger than **64 KiB** and footers larger than
+**1024 bytes**. These are hard limits of the Rust implementation, not tunable
+JavaScript options. A token grows by roughly 4/3 when its payload is base64
+encoded, so keep the signed or encrypted message well below 48 KiB if you also
+need a footer.
+
 ## Security Considerations
 
 1. **Key Storage**: Store keys securely. Never expose secret keys in code or logs.
@@ -453,12 +498,14 @@ The crate code is memory64-clean (no 32-bit pointer assumptions) and can be
 built for the `wasm64-unknown-unknown` target (Memory64 proposal):
 
 ```sh
-pnpm run build:wasm:memory64       # web glue -> pkg/memory64
-pnpm run build:wasm:memory64:node  # node glue -> pkg/memory64-cjs
-pnpm run build:wasm:memory64:v3    # v3 feature -> pkg/memory64-v3
-pnpm run build:wasm:memory64:v4    # v4 feature -> pkg/memory64-v4
-pnpm run build:wasm:memory64:v5    # v5 feature -> pkg/memory64-v5
-pnpm run build:wasm:memory64:v6    # v6 feature -> pkg/memory64-v6
+pnpm run build:wasm:memory64           # web glue -> pkg/memory64
+pnpm run build:wasm:memory64:node      # node glue -> pkg/memory64-cjs
+pnpm run build:wasm:memory64:web:v3    # v3 feature -> pkg/v3/memory64
+pnpm run build:wasm:memory64:node:v3   # v3 feature -> pkg/v3/memory64-cjs
+pnpm run build:wasm:memory64:web:v5    # v5 feature -> pkg/v5/memory64
+pnpm run build:wasm:memory64:node:v5   # v5 feature -> pkg/v5/memory64-cjs
+pnpm run build:wasm:memory64:web:v6    # v6 feature -> pkg/v6/memory64
+pnpm run build:wasm:memory64:node:v6   # v6 feature -> pkg/v6/memory64-cjs
 ```
 
 Requirements (handled automatically by `build-memory64.mjs` when missing):

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 420,
+  "height": 260,
+  "title": {
+    "text": "v4 sign latency — test-env",
+    "subtitle": "v4 sign latency at concurrency 1 (T2, payload 256 B); unit us/op; n per participant in table",
+    "subtitleColor": "#555"
+  },
+  "data": {
+    "values": [
+      {
+        "participant": "paseto-wasm",
+        "median": 12.5,
+        "ciLow": 12.1,
+        "ciHigh": 12.9,
+        "samples": 1024
+      },
+      {
+        "participant": "panva",
+        "median": 31.5,
+        "ciLow": 30.7,
+        "ciHigh": 32.4,
+        "samples": 512
+      }
+    ]
+  },
+  "mark": {
+    "type": "bar",
+    "tooltip": true
+  },
+  "encoding": {
+    "x": {
+      "field": "participant",
+      "type": "nominal",
+      "sort": null,
+      "axis": {
+        "title": "participant"
+      }
+    },
+    "y": {
+      "field": "median",
+      "type": "quantitative",
+      "scale": {
+        "zero": true,
+        "nice": true
+      },
+      "axis": {
+        "title": "median us/op"
+      }
+    },
+    "color": {
+      "field": "participant",
+      "type": "nominal",
+      "legend": null
+    },
+    "tooltip": [
+      {
+        "field": "participant",
+        "type": "nominal"
+      },
+      {
+        "field": "median",
+        "type": "quantitative",
+        "title": "median us/op"
+      },
+      {
+        "field": "ciLow",
+        "type": "quantitative",
+        "title": "CI low"
+      },
+      {
+        "field": "ciHigh",
+        "type": "quantitative",
+        "title": "CI high"
+      },
+      {
+        "field": "samples",
+        "type": "quantitative",
+        "title": "samples"
+      }
+    ]
+  }
+}

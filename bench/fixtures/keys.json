@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "v4": {
+    "secretHex": "8e4414929e984ba89ef7be92fbfdb74417609342954aa94d7c19bbe06f8945a8c46e08be06c8ef290f7986028c8d5f2f9076986c5a94602c1a791a5ab3083893",
+    "publicHex": "c46e08be06c8ef290f7986028c8d5f2f9076986c5a94602c1a791a5ab3083893",
+    "secretJwk": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "d": "jkQUkp6YS6ie976S-_23RBdgk0KVSqlNfBm74G-JRag",
+      "x": "xG4IvgbI7ykPeYYCjI1fL5B2mGxalGAsGnkaWrMIOJM"
+    },
+    "publicJwk": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "xG4IvgbI7ykPeYYCjI1fL5B2mGxalGAsGnkaWrMIOJM"
+    },
+    "secretPaserk": "k4.secret.jkQUkp6YS6ie976S-_23RBdgk0KVSqlNfBm74G-JRajEbgi-BsjvKQ95hgKMjV8vkHaYbFqUYCwaeRpaswg4kw",
+    "publicPaserk": "k4.public.xG4IvgbI7ykPeYYCjI1fL5B2mGxalGAsGnkaWrMIOJM"
+  },
+  "v3": {
+    "secretHex": "16bb052ed468574f5cc0e1884a6eec8091cb048100476f6ec3bf5768b6c16d9e8c3eeebc51240c1bc70320cedde85739",
+    "publicHex": "03f5eea49792af8a65a215e8a9bc113c04d5c634f12acfbb78c9ab2b69881b5b42c05dc10f7b921f1aec133deb55dd080b",
+    "secretJwk": {
+      "kty": "EC",
+      "crv": "P-384",
+      "d": "FrsFLtRoV09cwOGISm7sgJHLBIEAR29uw79XaLbBbZ6MPu68USQMG8cDIM7d6Fc5",
+      "x": "9e6kl5KvimWiFeipvBE8BNXGNPEqz7t4yasraYgbW0LAXcEPe5IfGuwTPetV3QgL",
+      "y": "CJqGxzHuWphomCucOqSFsLJfLb0XLuvv8Bz2JKpa-9ukk4EnEgi21XX-xLYDlJFz"
+    },
+    "publicJwk": {
+      "kty": "EC",
+      "crv": "P-384",
+      "x": "9e6kl5KvimWiFeipvBE8BNXGNPEqz7t4yasraYgbW0LAXcEPe5IfGuwTPetV3QgL",
+      "y": "CJqGxzHuWphomCucOqSFsLJfLb0XLuvv8Bz2JKpa-9ukk4EnEgi21XX-xLYDlJFz"
+    },
+    "secretPaserk": "k3.secret.FrsFLtRoV09cwOGISm7sgJHLBIEAR29uw79XaLbBbZ6MPu68USQMG8cDIM7d6Fc5",
+    "publicPaserk": "k3.public.A_XupJeSr4plohXoqbwRPATVxjTxKs-7eMmrK2mIG1tCwF3BD3uSHxrsEz3rVd0ICw"
+  }
+}

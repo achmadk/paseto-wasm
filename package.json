@@ -1,6 +1,6 @@
 {
   "name": "paseto-wasm",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "type": "module",
   "description": "A PASETO implementation in Rust with WebAssembly (WASM) bindings",
   "module": "pkg/paseto_wasm.js",
@@ -9,7 +9,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:wasm": "rimraf pkg && pnpm run build:wasm:web && pnpm run build:wasm:node && pnpm run build:wasm:web:v3 && pnpm run build:wasm:node:v3 && pnpm run build:wasm:node:v3:fiat-backend && pnpm run build:wasm:memory64 && pnpm run build:wasm:memory64:node && pnpm run build:wasm:memory64:v3",
+    "build:wasm": "rimraf pkg && pnpm run build:wasm:v3 && pnpm run build:wasm:v4 && pnpm run build:wasm:v5 && pnpm run build:wasm:v6",
+    "build:wasm:v3": "pnpm run build:wasm:web:v3 && pnpm run build:wasm:node:v3 && pnpm run build:wasm:node:v3:fiat-backend && pnpm run build:wasm:memory64:web:v3 && pnpm run build:wasm:memory64:node:v3",
+    "build:wasm:v4": "pnpm run build:wasm:web && pnpm run build:wasm:node && pnpm run build:wasm:memory64 && pnpm run build:wasm:memory64:node",
+    "build:wasm:v5": "pnpm run build:wasm:web:v5 && pnpm run build:wasm:node:v5 && pnpm run build:wasm:memory64:web:v5 && pnpm run build:wasm:memory64:node:v5",
+    "build:wasm:v6": "pnpm run build:wasm:web:v6 && pnpm run build:wasm:node:v6 && pnpm run build:wasm:memory64:web:v6 && pnpm run build:wasm:memory64:node:v6",
     "build:wasm:web": "wasm-pack build --target web",
     "build:wasm:web:v3": "mkdirp pkg/v3 && wasm-pack build --target web --out-dir pkg/v3 --features v3 --no-default-features",
     "build:wasm:node": "mkdirp pkg/cjs && wasm-pack build --target nodejs --out-dir pkg/cjs && shx mv pkg/cjs/paseto_wasm.js pkg/cjs/paseto_wasm.cjs",
@@ -21,17 +25,30 @@
     "build:wasm:node:v6": "mkdirp pkg/v6/cjs && wasm-pack build --target nodejs --out-dir pkg/v6/cjs --features v6 --no-default-features && shx mv pkg/v6/cjs/paseto_wasm.js pkg/v6/cjs/paseto_wasm.cjs",
     "build:wasm:memory64": "node build-memory64.mjs --out-dir pkg/memory64",
     "build:wasm:memory64:node": "node build-memory64.mjs --js-target nodejs --out-dir pkg/memory64-cjs",
-    "build:wasm:memory64:v3": "node build-memory64.mjs --no-default-features --features v3 --out-dir pkg/memory64-v3",
-    "build:wasm:memory64:v4": "node build-memory64.mjs --features v4 --out-dir pkg/memory64-v4",
-    "build:wasm:memory64:v5": "node build-memory64.mjs --no-default-features --features v5 --out-dir pkg/memory64-v5",
-    "build:wasm:memory64:v6": "node build-memory64.mjs --no-default-features --features v6 --out-dir pkg/memory64-v6",
+    "build:wasm:memory64:web:v3": "node build-memory64.mjs --no-default-features --features v3 --out-dir pkg/v3/memory64",
+    "build:wasm:memory64:node:v3": "node build-memory64.mjs --js-target nodejs --no-default-features --features v3 --out-dir pkg/v3/memory64-cjs",
+    "build:wasm:memory64:web:v5": "node build-memory64.mjs --no-default-features --features v5 --out-dir pkg/v5/memory64",
+    "build:wasm:memory64:node:v5": "node build-memory64.mjs --js-target nodejs --no-default-features --features v5 --out-dir pkg/v5/memory64-cjs",
+    "build:wasm:memory64:web:v6": "node build-memory64.mjs --no-default-features --features v6 --out-dir pkg/v6/memory64",
+    "build:wasm:memory64:node:v6": "node build-memory64.mjs --js-target nodejs --no-default-features --features v6 --out-dir pkg/v6/memory64-cjs",
     "test": "pnpm run test:wasm:node && pnpm run test:wasm:web:v3",
+    "test:tarball": "node scripts/tarball-smoke.mjs",
+    "bench": "node bench/src/cli.mjs bench",
+    "bench:v3": "node bench/src/cli.mjs bench --protocol v3",
+    "bench:v4": "node bench/src/cli.mjs bench --protocol v4",
+    "bench:cold": "node bench/src/cli.mjs bench --mode cold",
+    "bench:warm": "node bench/src/cli.mjs bench --mode warm",
+    "bench:concurrent": "node bench/src/cli.mjs bench --measure concurrency",
+    "bench:server": "node bench/src/cli.mjs bench --measure server",
+    "verify": "node bench/src/cli.mjs verify",
+    "profile": "node bench/src/cli.mjs profile",
+    "report": "node bench/src/cli.mjs report",
     "test:wasm:node": "node tests/node_test.cjs && node test-cross-impl.mjs && node test-node.mjs && node test-vectors.mjs",
     "test:wasm:web": "cross-env NO_HEADLESS=true wasm-pack test --chrome",
     "test:wasm:web:v3": "cross-env NO_HEADLESS=true wasm-pack test --chrome --features v3 --no-default-features",
     "test:wasm:web:v5": "cross-env NO_HEADLESS=true wasm-pack test --chrome --features v5 --no-default-features",
-    "removeDirsBeforePrepublish": "rimraf -g \"./pkg/**/.gitignore\" && rimraf -g \"./pkg/**/package.json\" && rimraf -g \"./pkg/**/README.md\" && rimraf -g \"./pkg/**/paseto_wasm.d.ts\"",
-    "prepublishOnly": "pnpm run test:wasm:node && pnpm run build:wasm && pnpm run removeDirsBeforePrepublish"
+    "removeDirsBeforePrepublish": "rimraf -g \"./pkg/**/.gitignore\" && rimraf -g \"./pkg/**/package.json\" && rimraf -g \"./pkg/**/README.md\"",
+    "prepublishOnly": "pnpm run build:wasm && pnpm run test:wasm:node && pnpm run removeDirsBeforePrepublish"
   },
   "keywords": [
     "PASETO",
@@ -70,7 +87,7 @@
     }
   },
   "license": "MIT",
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.21.0",
   "dependencies": {
     "@vitejs/plugin-react": "^6.1.1",
     "cross-env": "^10.1.0",
@@ -89,11 +106,6 @@
     "@types/react-dom": "^19.3.0",
     "react-dom": "^19.3.0",
     "vite": "^8.3.1"
-  },
-  "pnpm": {
-    "overrides": {
-      "vite": "npm:rolldown-vite@latest"
-    }
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,212 @@
+name: benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      replica_id:
+        description: Replica ID (defaults to a dated CI run ID)
+        required: false
+        type: string
+  schedule:
+    - cron: '30 3 * * *'
+  pull_request:
+    paths:
+      - 'bench/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/bench.yml'
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '26'
+
+jobs:
+  smoke:
+    name: PR smoke (gate + one block)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Resolve replica ID
+        id: replica
+        shell: bash
+        run: echo "id=pr-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Correctness gate
+        shell: bash
+        run: |
+          pnpm run verify -- \
+            --environment-id pr-smoke \
+            --replica-id "${{ steps.replica.outputs.id }}" \
+            --output-dir "bench/results/pr-smoke/${{ steps.replica.outputs.id }}"
+
+      - name: One short block
+        shell: bash
+        run: |
+          pnpm run bench -- \
+            --environment-id pr-smoke \
+            --replica-id "${{ steps.replica.outputs.id }}" \
+            --protocol v4 \
+            --operation sign \
+            --payload-sizes 0 \
+            --repetitions 1 \
+            --measure latency \
+            --output-dir "bench/results/pr-smoke/${{ steps.replica.outputs.id }}"
+
+      - name: Upload smoke artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-pr-smoke-${{ steps.replica.outputs.id }}
+          path: bench/results/pr-smoke/${{ steps.replica.outputs.id }}
+          if-no-files-found: warn
+          retention-days: 7
+
+  measure:
+    name: ${{ matrix.environment_id }}
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            environment_id: e2-gha-ubuntu2404-x64
+          - runner: ubuntu-24.04-arm
+            environment_id: e3-gha-ubuntu2404-arm64
+          - runner: macos-14
+            environment_id: e4-gha-macos14-arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Resolve replica ID
+        id: replica
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.replica_id }}" ]; then
+            echo "id=${{ inputs.replica_id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "id=ci-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Correctness gate
+        shell: bash
+        run: |
+          RUN_DIR="bench/results/ci/${{ matrix.environment_id }}/${{ steps.replica.outputs.id }}"
+          pnpm run verify -- \
+            --environment-id "${{ matrix.environment_id }}" \
+            --replica-id "${{ steps.replica.outputs.id }}" \
+            --output-dir "$RUN_DIR"
+          {
+            echo '### Environment metadata'
+            echo '```json'
+            cat "$RUN_DIR/environment.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Full measurement matrix
+        shell: bash
+        run: |
+          RUN_DIR="bench/results/ci/${{ matrix.environment_id }}/${{ steps.replica.outputs.id }}"
+          pnpm run bench -- \
+            --environment-id "${{ matrix.environment_id }}" \
+            --replica-id "${{ steps.replica.outputs.id }}" \
+            --protocol both \
+            --operation all \
+            --payload-sizes 0,64,256,1024,4096,16384,32768,45056 \
+            --repetitions 3 \
+            --measure all \
+            --output-dir "$RUN_DIR"
+
+      - name: CPU profiles
+        shell: bash
+        run: |
+          RUN_DIR="bench/results/ci/${{ matrix.environment_id }}/${{ steps.replica.outputs.id }}"
+          pnpm run profile -- \
+            --environment-id "${{ matrix.environment_id }}" \
+            --replica-id "${{ steps.replica.outputs.id }}" \
+            --protocol both \
+            --operation all \
+            --output-dir "$RUN_DIR"
+
+      - name: Upload per-environment artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ matrix.environment_id }}-${{ steps.replica.outputs.id }}
+          path: bench/results/ci/${{ matrix.environment_id }}/${{ steps.replica.outputs.id }}
+          if-no-files-found: warn
+          retention-days: 30
+
+  report:
+    name: Per-environment report
+    needs: measure
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Download all environment artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bench-*
+          path: bench/results/ci/artifacts
+
+      - name: Render one section per environment
+        shell: bash
+        run: |
+          pnpm run report -- --output-dir bench/results/ci/artifacts
+          {
+            echo '### Environments in this report'
+            grep '^## Environment:' bench/results/ci/artifacts/report.md || true
+            echo ''
+            echo 'No table, chart, or ranking combines environments.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-report
+          path: |
+            bench/results/ci/artifacts/report.md
+            bench/results/ci/artifacts/analysis.json
+            bench/results/ci/artifacts/results.jsonl
+            bench/results/ci/artifacts/results.json
+            bench/results/ci/artifacts/results.csv
+            bench/results/ci/artifacts/charts
+          if-no-files-found: warn
+          retention-days: 30

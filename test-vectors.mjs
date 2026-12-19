@@ -130,11 +130,23 @@ function testV6PublicSign(vector) {
   }
 }
 
+function loadOfficialVectors(path, label) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      console.log(`⏭️  ${label} not found at ${path}; skipping that vector set.`);
+      return { tests: [] };
+    }
+    throw error;
+  }
+}
+
 async function main() {
   console.log('=== PASETO Official Test Vectors Verification ===\n');
   
-  const v3Vectors = JSON.parse(readFileSync('../paseto/tests/test-vectors/v3.json', 'utf8'));
-  const v4Vectors = JSON.parse(readFileSync('../paseto/tests/test-vectors/v4.json', 'utf8'));
+  const v3Vectors = loadOfficialVectors('../paseto/tests/test-vectors/v3.json', 'PASETO v3 official vectors');
+  const v4Vectors = loadOfficialVectors('../paseto/tests/test-vectors/v4.json', 'PASETO v4 official vectors');
   
   console.log('Testing V4 Local (Encryption):');
   console.log('─────────────────────────────────');

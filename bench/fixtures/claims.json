@@ -1,0 +1,11 @@
+{
+  "exp": "2099-01-01T00:00:00Z",
+  "iat": "2025-01-01T00:00:00Z",
+  "nbf": "2025-01-01T00:00:00Z",
+  "aud": "urn:paseto-benchmark:audience",
+  "sub": "urn:paseto-benchmark:subject",
+  "iss": "urn:paseto-benchmark:issuer",
+  "jti": "00000000-0000-4000-8000-000000000001",
+  "role": "benchmark",
+  "scope": "read write"
+}
